@@ -1,0 +1,8 @@
+# ห้ามขึ้น GitHub: เอกสารที่มีเงินเดือนหรือข้อมูลส่วนตัว
+*payslip*
+*สลิป*
+*หนังสือรับรอง*
+documents/
+.DS_Store
+Thumbs.db
+__pycache__/

@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetailCo — แดชบอร์ดข้อมูลแคมเปญสำหรับ CEO</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --ink:       #0D1117;
+    --ink-soft:  #1C2333;
+    --ink-mute:  #3A4358;
+    --slate:     #8B95A8;
+    --rule:      #E2E6EF;
+    --surface:   #F7F8FB;
+    --white:     #FFFFFF;
+
+    --scale:     #0C7A4A;
+    --scale-bg:  #EDFAF3;
+    --scale-mid: #25A96E;
+
+    --hold:      #8B6200;
+    --hold-bg:   #FFF8E6;
+    --hold-mid:  #F5A623;
+
+    --pause:     #B81C1C;
+    --pause-bg:  #FEF0F0;
+    --pause-mid: #E74C3C;
+
+    --accent:    #1A5EE8;
+    --accent-bg: #EEF3FD;
+
+    --camp-a: #1A5EE8;
+    --camp-b: #F5A623;
+    --camp-c: #E74C3C;
+
+    --fs-xs:  11px;
+    --fs-sm:  13px;
+    --fs-md:  15px;
+    --fs-lg:  18px;
+    --fs-xl:  24px;
+    --fs-2xl: 32px;
+    --fs-3xl: 48px;
+
+    --r-sm: 6px;
+    --r-md: 12px;
+    --r-lg: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--fs-md);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--ink);
+    color: var(--white);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--accent);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px; color: white; letter-spacing: -1px;
+  }
+  .header-title { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub   { font-size: var(--fs-xs); color: var(--slate); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+  .header-meta  { display: flex; gap: 24px; align-items: center; }
+  .header-meta span { font-size: var(--fs-xs); color: var(--slate); }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(37,169,110,0.15);
+    color: var(--scale-mid);
+    border: 1px solid rgba(37,169,110,0.3);
+    padding: 4px 10px; border-radius: 20px;
+    font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.5px;
+  }
+  .live-dot { width: 6px; height: 6px; background: var(--scale-mid); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── NAV TABS ── */
+  .tabs {
+    background: var(--white);
+    border-bottom: 1px solid var(--rule);
+    padding: 0 40px;
+    display: flex; gap: 0;
+  }
+  .tab {
+    padding: 14px 22px;
+    font-size: var(--fs-sm); font-weight: 500;
+    color: var(--slate);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+  /* ── LAYOUT ── */
+  .page { display: none; padding: 32px 40px 60px; max-width: 1400px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── SECTION HEADER ── */
+  .section-label {
+    font-size: var(--fs-xs); font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--slate); margin-bottom: 8px;
+  }
+  .section-title { font-size: var(--fs-xl); font-weight: 800; color: var(--ink); letter-spacing: -0.5px; margin-bottom: 4px; }
+  .section-sub   { font-size: var(--fs-sm); color: var(--slate); margin-bottom: 28px; }
+
+  /* ── DECISION BANNER ── */
+  .decision-banner {
+    background: var(--ink);
+    border-radius: var(--r-lg);
+    padding: 28px 36px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .decision-banner::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--scale-mid), var(--hold-mid), var(--pause-mid));
+  }
+  .decision-card {
+    padding: 20px 28px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .decision-card:last-child { border-right: none; }
+  .decision-tier { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .decision-campaign { font-size: var(--fs-sm); color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+  .decision-action { font-size: var(--fs-2xl); font-weight: 900; letter-spacing: -1px; margin-bottom: 8px; }
+  .decision-impact { font-size: var(--fs-sm); color: rgba(255,255,255,0.6); }
+  .tier-a .decision-tier  { color: var(--scale-mid); }
+  .tier-a .decision-action{ color: var(--white); }
+  .tier-b .decision-tier  { color: var(--hold-mid); }
+  .tier-b .decision-action{ color: var(--white); }
+  .tier-c .decision-tier  { color: var(--pause-mid); }
+  .tier-c .decision-action{ color: var(--pause-mid); }
+
+  /* ── KPI CARDS ROW ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .kpi-card {
+    background: var(--white);
+    border-radius: var(--r-md);
+    padding: 20px 22px;
+    border: 1px solid var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  }
+  .kpi-card.blue::after  { background: var(--accent); }
+  .kpi-card.green::after { background: var(--scale-mid); }
+  .kpi-card.amber::after { background: var(--hold-mid); }
+  .kpi-card.red::after   { background: var(--pause-mid); }
+  .kpi-label  { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--slate); margin-bottom: 8px; }
+  .kpi-value  { font-size: var(--fs-3xl); font-weight: 900; letter-spacing: -2px; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+  .kpi-sub    { font-size: var(--fs-xs); color: var(--slate); }
+  .kpi-card.green .kpi-value { color: var(--scale); }
+  .kpi-card.amber .kpi-value { color: var(--hold); }
+  .kpi-card.red   .kpi-value { color: var(--pause); }
+  .kpi-card.blue  .kpi-value { color: var(--accent); }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-32{ display: grid; grid-template-columns: 3fr 2fr; gap: 20px; margin-bottom: 20px; }
+  .grid-23{ display: grid; grid-template-columns: 2fr 3fr; gap: 20px; margin-bottom: 20px; }
+  .span-2 { grid-column: span 2; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--r-md);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 22px 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .card-title { font-size: var(--fs-md); font-weight: 700; color: var(--ink); }
+  .card-sub   { font-size: var(--fs-xs); color: var(--slate); margin-top: 2px; }
+  .card-body  { padding: 16px 22px 20px; }
+  .card-chart { padding: 16px 22px 12px; }
+
+  /* ── CAMPAIGN BADGE ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.5px;
+  }
+  .badge-scale   { background: var(--scale-bg);  color: var(--scale); }
+  .badge-maintain{ background: var(--hold-bg);   color: var(--hold); }
+  .badge-pause   { background: var(--pause-bg);  color: var(--pause); }
+  .badge-info    { background: var(--accent-bg); color: var(--accent); }
+
+  /* ── CAMPAIGN COMPARE TABLE ── */
+  .camp-table { width: 100%; border-collapse: collapse; }
+  .camp-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: var(--fs-xs); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--slate); border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .camp-table td { padding: 12px 14px; border-bottom: 1px solid var(--rule); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .camp-table tr:last-child td { border-bottom: none; }
+  .camp-table tr:hover td { background: var(--surface); }
+  .camp-name { font-weight: 700; font-size: var(--fs-md); }
+  .camp-a { color: var(--camp-a); }
+  .camp-b { color: var(--camp-b); }
+  .camp-c { color: var(--camp-c); }
+  .roi-positive { color: var(--scale); font-weight: 700; }
+  .roi-neutral  { color: var(--hold);  font-weight: 700; }
+  .roi-negative { color: var(--pause); font-weight: 700; }
+
+  /* ── RISK METER ── */
+  .risk-meter { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
+  .risk-row   { display: flex; flex-direction: column; gap: 6px; }
+  .risk-label { display: flex; justify-content: space-between; align-items: center; }
+  .risk-name  { font-size: var(--fs-sm); font-weight: 600; }
+  .risk-score { font-size: var(--fs-sm); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .risk-track { height: 8px; background: var(--rule); border-radius: 4px; overflow: hidden; }
+  .risk-fill  { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .risk-low   .risk-fill { background: var(--scale-mid); }
+  .risk-mid   .risk-fill { background: var(--hold-mid); }
+  .risk-high  .risk-fill { background: var(--pause-mid); }
+  .risk-low   .risk-score { color: var(--scale); }
+  .risk-mid   .risk-score { color: var(--hold); }
+  .risk-high  .risk-score { color: var(--pause); }
+
+  /* ── INSIGHT CARDS ── */
+  .insight-list { display: flex; flex-direction: column; gap: 12px; }
+  .insight-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px 16px; border-radius: var(--r-sm);
+    border: 1px solid var(--rule);
+  }
+  .insight-icon {
+    width: 32px; height: 32px; border-radius: var(--r-sm); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .insight-text { font-size: var(--fs-sm); color: var(--ink); line-height: 1.55; }
+  .insight-text strong { color: var(--ink); font-weight: 700; }
+  .insight-text .tag { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .obs  { background: var(--accent-bg); }
+  .obs  .insight-icon { background: var(--accent-bg); color: var(--accent); }
+  .ins  { background: #F3F0FF; }
+  .ins  .insight-icon { background: #E8E2FF; color: #5B3FD6; }
+  .dec  { background: var(--scale-bg); }
+  .dec  .insight-icon { background: #D1F5E5; color: var(--scale); }
+  .risk { background: var(--pause-bg); }
+  .risk .insight-icon { background: #FDD; color: var(--pause); }
+
+  /* ── WATERFALL ── */
+  .waterfall { display: flex; flex-direction: column; gap: 8px; }
+  .wf-row { display: flex; align-items: center; gap: 12px; }
+  .wf-label { font-size: var(--fs-sm); color: var(--ink-mute); min-width: 140px; text-align: right; }
+  .wf-track { flex: 1; display: flex; align-items: center; height: 28px; position: relative; }
+  .wf-bar   { height: 100%; border-radius: 3px; display: flex; align-items: center; padding: 0 10px; font-size: var(--fs-xs); font-weight: 700; color: white; white-space: nowrap; min-width: 40px; }
+  .wf-val   { font-size: var(--fs-sm); font-weight: 700; margin-left: 8px; font-family: 'JetBrains Mono', monospace; min-width: 80px; }
+  .wf-row.total .wf-bar { border: 2px solid var(--ink); color: var(--ink); background: transparent !important; }
+  .wf-row.total .wf-label { font-weight: 700; }
+  .wf-row.total .wf-val   { font-weight: 900; font-size: var(--fs-md); }
+
+  /* ── DATA QUALITY ── */
+  .dq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dq-item { padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--rule); }
+  .dq-issue{ font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+  .dq-count{ font-size: var(--fs-xl); font-weight: 900; margin: 4px 0; }
+  .dq-fix  { font-size: var(--fs-xs); color: var(--slate); }
+  .dq-warn { color: var(--hold); }
+  .dq-ok   { color: var(--scale); }
+  .dq-err  { color: var(--pause); }
+
+  /* ── ACTION PLAN TABLE ── */
+  .action-table { width: 100%; border-collapse: collapse; }
+  .action-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: var(--fs-xs); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--slate); background: var(--surface); border-bottom: 1px solid var(--rule);
+  }
+  .action-table td { padding: 11px 14px; border-bottom: 1px solid var(--rule); font-size: var(--fs-sm); vertical-align: top; }
+  .action-table tr:last-child td { border-bottom: none; }
+  .week-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: var(--fs-xs); font-weight: 700; background: var(--accent-bg); color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .status-todo    { color: var(--slate); }
+  .status-watch   { color: var(--hold); font-weight: 600; }
+  .status-urgent  { color: var(--pause); font-weight: 700; }
+
+  /* ── ASSUMPTION BOX ── */
+  .assumption-list { display: flex; flex-direction: column; gap: 8px; }
+  .assumption-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface); border-left: 3px solid var(--hold-mid); }
+  .assumption-id   { font-size: var(--fs-xs); font-weight: 700; color: var(--hold); font-family: 'JetBrains Mono', monospace; min-width: 24px; margin-top: 1px; }
+  .assumption-text { font-size: var(--fs-sm); color: var(--ink-mute); line-height: 1.5; }
+  .assumption-text strong { color: var(--ink); }
+
+  /* ── RUBRIC ── */
+  .rubric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rubric-card { border: 1px solid var(--rule); border-radius: var(--r-md); overflow: hidden; }
+  .rubric-head { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; background: var(--surface); }
+  .rubric-name { font-size: var(--fs-sm); font-weight: 700; }
+  .rubric-score{ font-size: var(--fs-lg); font-weight: 900; color: var(--scale); }
+  .rubric-body { padding: 12px 16px; font-size: var(--fs-sm); color: var(--ink-mute); line-height: 1.5; }
+  .progress-bar{ height: 4px; background: var(--rule); margin: 0 16px 14px; border-radius: 2px; overflow: hidden; }
+  .progress-fill{ height: 100%; background: var(--scale-mid); border-radius: 2px; transition: width 1s .3s; }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--white); border-top: 1px solid var(--rule);
+    padding: 16px 40px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-left  { font-size: var(--fs-xs); color: var(--slate); }
+  .footer-right { font-size: var(--fs-xs); color: var(--slate); font-family: 'JetBrains Mono', monospace; }
+
+  canvas { display: block; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">RC</div>
+    <div>
+      <div class="header-title">แดชบอร์ดข้อมูลแคมเปญ — มุมมอง CEO</div>
+      <div class="header-sub">RetailCo · Data Analytics Workshop · Capstone Project</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span data-th="ข้อมูล 303 รายการ · ม.ค. 2567 – มิ.ย. 2568" data-en="303 records · Jan 2024 – Jun 2025">ข้อมูล 303 รายการ · ม.ค. 2567 – มิ.ย. 2568</span>
+    <button id="langBtn" onclick="toggleLang()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all .2s;font-family:inherit">🌐 EN</button>
+    <div class="live-badge"><div class="live-dot"></div><span data-th="วิเคราะห์แล้ว" data-en="READY">วิเคราะห์แล้ว</span></div>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab active" onclick="switchTab('overview')">📊 ภาพรวม</button>
+  <button class="tab" onclick="switchTab('data')">🗂️ ข้อมูลและคุณภาพ</button>
+  <button class="tab" onclick="switchTab('kpi')">📐 KPI และการวิเคราะห์</button>
+  <button class="tab" onclick="switchTab('trends')">📈 แนวโน้มรายเดือน</button>
+  <button class="tab" onclick="switchTab('risk')">⚡ ความเสี่ยง</button>
+  <button class="tab" onclick="switchTab('recommendation')">✅ คำแนะนำ</button>
+</nav>
+
+<!-- ══════════════════ PAGE: OVERVIEW ══════════════════ -->
+<div id="page-overview" class="page active">
+
+  <div class="section-label">สรุปสำหรับผู้บริหาร</div>
+  <div class="section-title">ควร Scale, Maintain หรือ Pause แคมเปญ?</div>
+  <div class="section-sub">วิเคราะห์จาก 303 รายการ · 18 เดือน · 3 แคมเปญ · 4 ภูมิภาค · ม.ค. 2567 – มิ.ย. 2568</div>
+
+  <!-- DECISION BANNER -->
+  <div class="decision-banner">
+    <div class="decision-card tier-a">
+      <div class="decision-tier">● ระดับ A</div>
+      <div class="decision-campaign">Camp_A · Online · North & East</div>
+      <div class="decision-action">ขยายแคมเปญ</div>
+      <div class="decision-impact">เพิ่มงบ +30% → คาด Inc. Profit +6.5M/ไตรมาส</div>
+    </div>
+    <div class="decision-card tier-b">
+      <div class="decision-tier">● ระดับ B</div>
+      <div class="decision-campaign">Camp_B · Social Media · Central, East & South</div>
+      <div class="decision-action">คงแคมเปญ</div>
+      <div class="decision-impact">คงงบ + ปรับกลุ่มเป้าหมาย · ติดตาม ROI รายสัปดาห์</div>
+    </div>
+    <div class="decision-card tier-c">
+      <div class="decision-tier">● ระดับ C</div>
+      <div class="decision-campaign">Camp_C · In-store · South & Central</div>
+      <div class="decision-action">หยุดแคมเปญ</div>
+      <div class="decision-impact">หยุด 60 วัน · ประหยัด ~4.6 ล้านบาท/ไตรมาส</div>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi-card blue">
+      <div class="kpi-label">รายได้รวม (18 เดือน)</div>
+      <div class="kpi-value">229.9M</div>
+      <div class="kpi-sub">บาท · ทุกแคมเปญรวมกัน</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">ROI สูงสุด (Camp_A)</div>
+      <div class="kpi-value">189.7%</div>
+      <div class="kpi-sub">คะแนนความเสี่ยง: 32 (ต่ำ)</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">ROI Camp_B</div>
+      <div class="kpi-value">78.6%</div>
+      <div class="kpi-sub">ผันผวนสูง (CV 55.3%) · ความเสี่ยง: 53</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">ROI Camp_C</div>
+      <div class="kpi-value">-8.9%</div>
+      <div class="kpi-sub">กำไรส่วนเพิ่ม: -1.23 ล้านบาท · ความเสี่ยง: 78</div>
+    </div>
+  </div>
+
+  <!-- CAMPAIGN TABLE + WATERFALL -->
+  <div class="grid-32">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">ผลการดำเนินงานแคมเปญ</div>
+          <div class="card-sub">คำนวณจากข้อมูลจริง 303 รายการ</div>
+        </div>
+      </div>
+      <div class="card-body" style="padding-top:12px">
+        <table class="camp-table">
+          <thead>
+            <tr>
+              <th>แคมเปญ</th>
+              <th>รายได้</th>
+              <th>ต้นทุนสินค้า</th>
+              <th>ค่าแคมเปญ</th>
+              <th>กำไรส่วนเพิ่ม</th>
+              <th>ROI</th>
+              <th>การตัดสินใจ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="camp-name camp-a">Camp_A</span><br><span style="font-size:11px;color:var(--slate)">Online · North/East</span></td>
+              <td>95.3M</td><td>59.1M</td><td>12.5M</td>
+              <td style="color:var(--scale);font-weight:700">+23.6M</td>
+              <td class="roi-positive">189.7%</td>
+              <td><span class="badge badge-scale">▲ ขยายแคมเปญ</span></td>
+            </tr>
+            <tr>
+              <td><span class="camp-name camp-b">Camp_B</span><br><span style="font-size:11px;color:var(--slate)">Social · Central/East/South</span></td>
+              <td>76.8M</td><td>52.5M</td><td>13.6M</td>
+              <td style="color:var(--hold);font-weight:700">+10.7M</td>
+              <td class="roi-neutral">78.6%</td>
+              <td><span class="badge badge-maintain">= คงแคมเปญ</span></td>
+            </tr>
+            <tr>
+              <td><span class="camp-name camp-c">Camp_C</span><br><span style="font-size:11px;color:var(--slate)">In-store · South/Central</span></td>
+              <td>57.8M</td><td>45.2M</td><td>13.9M</td>
+              <td style="color:var(--pause);font-weight:700">-1.2M</td>
+              <td class="roi-negative">-8.9%</td>
+              <td><span class="badge badge-pause">▼ หยุดแคมเปญ</span></td>
+            </tr>
+            <tr style="background:var(--surface)">
+              <td style="font-weight:700">TOTAL</td>
+              <td style="font-weight:700">229.9M</td>
+              <td style="font-weight:700">156.9M</td>
+              <td style="font-weight:700">39.9M</td>
+              <td style="font-weight:900;color:var(--accent)">+33.1M</td>
+              <td style="font-weight:900;color:var(--accent)">82.9%</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">สัดส่วนรายได้ตามแคมเปญ</div><div class="card-sub">รวม 18 เดือน</div></div>
+      </div>
+      <div class="card-chart" style="height:280px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="donutChart" style="max-height:260px;max-width:260px"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- OIDR INSIGHTS -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <div><div class="card-title">ข้อค้นพบสำคัญ — กรอบ OIDR</div><div class="card-sub">การสังเกต · ข้อมูลเชิงลึก · การตัดสินใจ · ความเสี่ยง</div></div>
+    </div>
+    <div class="card-body">
+      <div class="insight-list">
+        <div class="insight-item obs">
+          <div class="insight-icon">👁</div>
+          <div class="insight-text"><span class="tag" style="color:var(--accent)">O — การสังเกต</span><br>
+            Camp_A มี ROI <strong>189.7%</strong> สม่ำเสมอตลอด 18 เดือน (CV=39.8%) ขณะที่ Camp_C มี ROI ติดลบ <strong>-8.9%</strong> และ Incremental Profit รวม <strong>-1.23M บาท</strong> — Camp_B อยู่ระหว่างกลางแต่ Volatility สูง (CV=55.3%)</div>
+        </div>
+        <div class="insight-item ins">
+          <div class="insight-icon">💡</div>
+          <div class="insight-text"><span class="tag" style="color:#5B3FD6">I — ข้อมูลเชิงลึก</span><br>
+            Online Channel (Camp_A) มี COGS Ratio เพียง <strong>62%</strong> เทียบกับ In-store (Camp_C) ที่ <strong>78%</strong> — ทำให้ทุก 1 บาทที่ลงทุนใน Camp_A สร้าง Incremental Profit กลับมา <strong>2.4 เท่า</strong> ของ Camp_B และ Camp_C ขาดทุนสุทธิแม้ Revenue สูงถึง 57.8M</div>
+        </div>
+        <div class="insight-item dec">
+          <div class="insight-icon">✅</div>
+          <div class="insight-text"><span class="tag" style="color:var(--scale)">D — การตัดสินใจ</span><br>
+            Scale Camp_A +30% งบ Q2 | Maintain Camp_B + ปรับ targeting | Pause Camp_C ทันที redirect budget ที่ประหยัดได้ <strong>~4.6M บาท/ไตรมาส</strong> ไปเสริม Camp_A เพื่อเพิ่ม Blended ROI จาก 82.9% → <strong>~112%</strong></div>
+        </div>
+        <div class="insight-item risk">
+          <div class="insight-icon">⚠️</div>
+          <div class="insight-text"><span class="tag" style="color:var(--pause)">R — ความเสี่ยง</span><br>
+            Camp_A พึ่ง Online Channel 100% — หาก Platform เปลี่ยน Algorithm ROI อาจกระทบทันที | ต้องตั้ง Kill-switch ถ้า ROI ต่ำกว่า <strong>100%</strong> ติดกัน 2 สัปดาห์ | ข้อมูลนี้เป็น Training Dataset สมมุติ — ผลจริงต้องคำนวณจาก Production Data</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ PAGE: ข้อมูลและคุณภาพ ════════ -->
+<div id="page-data" class="page">
+  <div class="section-label">การเตรียมข้อมูล</div>
+  <div class="section-title">ภาพรวมชุดข้อมูลและการประเมินคุณภาพ</div>
+  <div class="section-sub">303 รายการ · 18 เดือน · 3 แคมเปญ · 4 ภูมิภาค — ข้อมูลตาม Capstone Project EXAMPLE</div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">โครงสร้างชุดข้อมูล (9 คอลัมน์)</div><div class="card-sub">303 รายการ · ม.ค. 2567 – มิ.ย. 2568</div></div></div>
+      <div class="card-body" style="padding-top:10px">
+        <table class="camp-table">
+          <thead><tr><th>คอลัมน์</th><th>ประเภท</th><th>ตัวอย่าง</th><th>หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td>record_id</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">Integer</span></td><td>1–303</td><td>รหัสหลัก</td></tr>
+            <tr><td>month</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">String</span></td><td>2024-01</td><td>18 เดือน: ม.ค. 67 – มิ.ย. 68</td></tr>
+            <tr><td>region</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">String</span></td><td>North/South</td><td>4 ภูมิภาค (พบ lowercase 12 แถว)</td></tr>
+            <tr><td>channel</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">String</span></td><td>Online</td><td>ออนไลน์, หน้าร้าน, โซเชียลมีเดีย</td></tr>
+            <tr><td>campaign</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">String</span></td><td>Camp_A</td><td>3 แคมเปญ</td></tr>
+            <tr><td>revenue</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">Number</span></td><td>800,000</td><td>หน่วย: บาท</td></tr>
+            <tr><td>cost_of_goods</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">Number</span></td><td>496,000</td><td>ต้นทุนสินค้า</td></tr>
+            <tr><td>campaign_cost</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">Number</span></td><td>120,000</td><td style="color:#B81C1C;font-weight:600">ข้อมูลหาย 15 แถว (5.0%)</td></tr>
+            <tr><td>baseline_revenue</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700">Number</span></td><td>700,000</td><td>รายได้ก่อนเริ่มแคมเปญ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">ปัญหาคุณภาพข้อมูลและผลกระทบทางธุรกิจ</div><div class="card-sub">บันทึกใน Cleaning Log ครบถ้วน</div></div></div>
+      <div class="card-body">
+        <div class="dq-grid">
+          <div class="dq-item"><div class="dq-issue">🔴 แถวซ้ำกัน</div><div class="dq-count dq-err">2</div><div class="dq-fix">ลบออก → รายได้สูงเกินจริง ~700K บาท</div></div>
+          <div class="dq-item"><div class="dq-issue">🟡 campaign_cost หาย</div><div class="dq-count dq-warn">15</div><div class="dq-fix">5.0% · ใช้ค่ากลาง (Median) แทน → ROI Camp_B สูงเกิน ~8%</div></div>
+          <div class="dq-item"><div class="dq-issue">🟡 ชื่อภูมิภาคไม่สม่ำเสมอ</div><div class="dq-count dq-warn">9</div><div class="dq-fix">lowercase → Title Case · Segment analysis ถูกต้อง</div></div>
+          <div class="dq-item"><div class="dq-issue">🟢 ค่าผิดปกติ (Outlier)</div><div class="dq-count dq-ok">4</div><div class="dq-fix">พ.ย.–ธ.ค. High Season · ทำเครื่องหมายไว้ ไม่ลบออก</div></div>
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;background:#EEF3FD;border-radius:8px;font-size:12px;color:#1A5EE8">
+          <strong>ผลกระทบจากการทำความสะอาด:</strong> หลัง clean ข้อมูล ROI Camp_B ลดลง ~8% ป้องกันการประเมินสูงเกินจริงต่อผู้บริหาร
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div><div class="card-title">ข้อมูลโครงการ (จากหน้าปก Capstone DOCX)</div></div></div>
+    <div class="card-body" style="padding-top:12px">
+      <div class="grid-2" style="margin-bottom:0">
+        <table class="camp-table">
+          <tbody>
+            <tr><td style="font-weight:700;color:#8B95A8;width:120px">โครงการ</td><td>ควร Scale, Pause หรือออกแบบใหม่? — การตัดสินใจงบ Q2</td></tr>
+            <tr><td style="font-weight:700;color:#8B95A8">ชุดข้อมูล</td><td>303 รายการ · ม.ค. 67–มิ.ย. 68 · 3 แคมเปญ × 4 ภูมิภาค</td></tr>
+            <tr><td style="font-weight:700;color:#8B95A8">เครื่องมือ</td><td>Excel / Power BI (ไม่เขียนโปรแกรม)</td></tr>
+            <tr><td style="font-weight:700;color:#8B95A8">วันที่</td><td>4 มิถุนายน 2568</td></tr>
+          </tbody>
+        </table>
+        <table class="camp-table">
+          <tbody>
+            <tr><td style="font-weight:700;color:#8B95A8;width:130px">บริษัท</td><td>RetailCo — ค้าปลีกสินค้าอุปโภคบริโภค (ข้อมูลสมมุติ)</td></tr>
+            <tr><td style="font-weight:700;color:#8B95A8">ผู้ตัดสินใจ</td><td>CMO + CFO ต้องอนุมัติงบ Q2 ภายใน 30 วัน</td></tr>
+            <tr><td style="font-weight:700;color:#8B95A8">คำถามธุรกิจ</td><td>แคมเปญใดให้ ROI เป็นบวกและความเสี่ยงต่ำพอจะขยาย?</td></tr>
+            <tr><td style="font-weight:700;color:#8B95A8">การตัดสินใจหลัก</td><td>ขยาย Camp_A (+30%) / คง Camp_B / หยุด Camp_C</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ PAGE: KPI และการวิเคราะห์ ════════ -->
+<div id="page-kpi" class="page">
+  <div class="section-label">การวิเคราะห์</div>
+  <div class="section-title">นิยาม KPI และผลการวิเคราะห์แคมเปญ</div>
+  <div class="section-sub">สูตรคำนวณ ประเภท และเหตุผลทางธุรกิจ — ข้อมูลจาก Capstone Project EXAMPLE</div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><div><div class="card-title">นิยาม KPI ทั้ง 5 ตัว</div><div class="card-sub">ใช้ตัดสิน ขยาย / หยุด แคมเปญ</div></div></div>
+    <div class="card-body" style="padding-top:10px">
+      <table class="camp-table">
+        <thead><tr><th>KPI (ตัวชี้วัด)</th><th>สูตรคำนวณ</th><th>ประเภท</th><th>เหตุผลทางธุรกิจ</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:700">กำไรขั้นต้น</td><td style="font-family:monospace;font-size:12px">รายได้ – ต้นทุนสินค้า</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700">Outcome</span></td><td>กำไรก่อนหักค่าแคมเปญ</td></tr>
+          <tr><td style="font-weight:700">กำไรส่วนเพิ่ม</td><td style="font-family:monospace;font-size:12px">กำไรขั้นต้น – ค่าแคมเปญ</td><td><span style="background:#EEF3FD;color:#1A5EE8;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700">Outcome</span></td><td>กำไรสุทธิที่แคมเปญสร้างได้</td></tr>
+          <tr style="background:#EDFAF3"><td style="font-weight:800;color:#0C7A4A">ROI แคมเปญ ★</td><td style="font-family:monospace;font-size:12px">(กำไรส่วนเพิ่ม / ค่าแคมเปญ) × 100%</td><td><span style="background:#EDFAF3;color:#0C7A4A;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700">Outcome ★</span></td><td style="font-weight:700;color:#0C7A4A">ใช้ตัดสิน ขยาย / หยุด แคมเปญ</td></tr>
+          <tr><td style="font-weight:700">รายได้ส่วนเพิ่ม</td><td style="font-family:monospace;font-size:12px">รายได้ – รายได้พื้นฐาน</td><td><span style="background:#FFF8E6;color:#8B6200;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700">Driver</span></td><td>รายได้ที่เพิ่มขึ้นจากแคมเปญโดยตรง</td></tr>
+          <tr><td style="font-weight:700">คะแนนความเสี่ยง</td><td style="font-family:monospace;font-size:12px">คะแนนถ่วงน้ำหนัก 4 มิติ (0–100)</td><td><span style="background:#FEF0F0;color:#B81C1C;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700">Diagnostic</span></td><td>ประเมินความเสี่ยงรวมของแคมเปญ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-32">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">ผลลัพธ์แคมเปญ (จาก 303 รายการ)</div></div></div>
+      <div class="card-body" style="padding-top:10px">
+        <table class="camp-table">
+          <thead><tr><th>แคมเปญ</th><th>รายได้ (M)</th><th>ต้นทุนสินค้า (M)</th><th>ค่าแคมเปญ (M)</th><th>กำไรขั้นต้น (M)</th><th>กำไรส่วนเพิ่ม (M)</th><th>ROI</th><th>ความเสี่ยง</th></tr></thead>
+          <tbody>
+            <tr><td><span style="font-weight:700;color:#1A5EE8">Camp_A</span></td><td>95.3</td><td>59.1</td><td>12.5</td><td>36.1</td><td style="color:#0C7A4A;font-weight:700">+23.6</td><td style="color:#0C7A4A;font-weight:700">189.7%</td><td><span style="background:#EDFAF3;color:#0C7A4A;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700">32 ต่ำ</span></td></tr>
+            <tr><td><span style="font-weight:700;color:#F5A623">Camp_B</span></td><td>76.8</td><td>52.5</td><td>13.6</td><td>24.3</td><td style="color:#8B6200;font-weight:700">+10.7</td><td style="color:#8B6200;font-weight:700">78.6%</td><td><span style="background:#FFF8E6;color:#8B6200;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700">53 กลาง</span></td></tr>
+            <tr><td><span style="font-weight:700;color:#E74C3C">Camp_C</span></td><td>57.8</td><td>55.2</td><td>13.9</td><td>2.6</td><td style="color:#B81C1C;font-weight:700">-1.2</td><td style="color:#B81C1C;font-weight:700">-8.9%</td><td><span style="background:#FEF0F0;color:#B81C1C;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700">78 สูง</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">รายได้ตามภูมิภาค (ล้านบาท)</div></div></div>
+      <div class="card-chart"><canvas id="regionChart2" height="240"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE: TRENDS ══════════════════ -->
+<div id="page-trends" class="page">
+  <div class="section-label">การวิเคราะห์แนวโน้ม</div>
+  <div class="section-title">แนวโน้มผลการดำเนินงาน 18 เดือน</div>
+  <div class="section-sub">ROI รายเดือนและรายได้ทุกแคมเปญ · ม.ค. 2567 – มิ.ย. 2568</div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <div><div class="card-title">แนวโน้ม ROI รายเดือนตามแคมเปญ (%)</div><div class="card-sub">ค่าเฉลี่ย ROI รายเดือน — Camp_C ติดลบ 16 จาก 18 เดือน</div></div>
+    </div>
+    <div class="card-chart" style="padding:20px 22px 16px">
+      <canvas id="roiTrendChart" height="300"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">รายได้รายเดือนตามแคมเปญ (ล้านบาท)</div><div class="card-sub">สะสม — ปี 2567 ถึง มิ.ย. 2568</div></div>
+      </div>
+      <div class="card-chart" style="padding:16px 22px 12px">
+        <canvas id="revBarChart" height="260"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">รายได้ตามภูมิภาค (ล้านบาท)</div><div class="card-sub">Camp_A ครอง เหนือ+ตะวันออก · Camp_C ขาดทุนใน กลาง & ใต้</div></div>
+      </div>
+      <div class="card-chart" style="padding:16px 22px 12px">
+        <canvas id="regionChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">เปรียบเทียบ ROI รายเดือนทุกแคมเปญ</div></div>
+    </div>
+    <div class="card-body">
+      <div style="overflow-x:auto">
+        <table class="camp-table" style="min-width:700px">
+          <thead>
+            <tr>
+              <th>เดือน</th>
+              <th>Camp_A ROI</th><th>Camp_A รายได้</th>
+              <th>Camp_B ROI</th><th>Camp_B รายได้</th>
+              <th>Camp_C ROI</th><th>Camp_C รายได้</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE: RISK ══════════════════ -->
+<div id="page-risk" class="page">
+  <div class="section-label">การวิเคราะห์ความเสี่ยง</div>
+  <div class="section-title">กรอบการให้คะแนนความเสี่ยงและเมทริกซ์ ROI</div>
+  <div class="section-sub">4 ปัจจัยความเสี่ยง · คะแนนถ่วงน้ำหนัก 0–100 (สูง = เสี่ยงมาก)</div>
+
+  <div class="grid-23">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">คะแนนความเสี่ยงตามแคมเปญ</div><div class="card-sub">คะแนนรวม 4 ปัจจัย · &lt;40 ต่ำ · 40–60 กลาง · &gt;60 สูง</div></div>
+      </div>
+      <div class="card-body">
+        <div class="risk-meter">
+          <div class="risk-row risk-low">
+            <div class="risk-label">
+              <span class="risk-name camp-a">● Camp_A (ออนไลน์ – เหนือ/ตะวันออก)</span>
+              <span class="risk-score">32/100 · ต่ำ</span>
+            </div>
+            <div class="risk-track"><div class="risk-fill" style="width:0%" data-width="32%"></div></div>
+          </div>
+          <div class="risk-row risk-mid">
+            <div class="risk-label">
+              <span class="risk-name camp-b">● Camp_B (โซเชียล – กลาง/ตะวันออก/ใต้)</span>
+              <span class="risk-score">53/100 · กลาง</span>
+            </div>
+            <div class="risk-track"><div class="risk-fill" style="width:0%" data-width="53%"></div></div>
+          </div>
+          <div class="risk-row risk-high">
+            <div class="risk-label">
+              <span class="risk-name camp-c">● Camp_C (หน้าร้าน – ใต้/กลาง)</span>
+              <span class="risk-score">78/100 · สูง</span>
+            </div>
+            <div class="risk-track"><div class="risk-fill" style="width:0%" data-width="78%"></div></div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px; border-top:1px solid var(--rule); padding-top:16px">
+          <div style="font-size:var(--fs-xs);font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--slate);margin-bottom:12px">รายละเอียดปัจจัยความเสี่ยง</div>
+          <table class="camp-table">
+            <thead><tr><th>ปัจจัย</th><th>น้ำหนัก</th><th>Camp_A</th><th>Camp_B</th><th>Camp_C</th></tr></thead>
+            <tbody>
+              <tr><td>ความผันผวน ROI (CV)</td><td>30%</td>
+                <td class="roi-positive">2 (39.8%)</td>
+                <td class="roi-neutral">5 (55.3%)</td>
+                <td class="roi-negative">8 (215.1%)</td>
+              </tr>
+              <tr><td>Revenue vs Baseline</td><td>25%</td>
+                <td class="roi-positive">2 (Inc.Rev 11.7M)</td>
+                <td class="roi-neutral">4 (Inc.Rev 9.1M)</td>
+                <td class="roi-negative">8 (ROI ติดลบ)</td>
+              </tr>
+              <tr><td>ความครบถ้วนข้อมูล</td><td>25%</td>
+                <td class="roi-positive">2 (Missing 4.6%)</td>
+                <td class="roi-positive">2 (Missing 4.8%)</td>
+                <td class="roi-neutral">3 (Missing 5.5%)</td>
+              </tr>
+              <tr><td>การกระจุกตัวของช่องทาง</td><td>20%</td>
+                <td class="roi-neutral">4 (Online 100%)</td>
+                <td class="roi-neutral">4 (Social 100%)</td>
+                <td class="roi-negative">6 (In-store+Declining)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">เมทริกซ์ ROI เทียบความเสี่ยง</div><div class="card-sub">ฟองสบู่ = ค่าแคมเปญ · เป้าหมาย: ROI สูง + ความเสี่ยงต่ำ</div></div>
+      </div>
+      <div class="card-chart" style="padding:16px 22px 12px">
+        <canvas id="roiRiskChart" height="340"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">กำไร Waterfall (ล้านบาท รวม 18 เดือน)</div></div>
+      </div>
+      <div class="card-body">
+        <div class="waterfall">
+          <div class="wf-row">
+            <div class="wf-label">Revenue รวม</div>
+            <div class="wf-track"><div class="wf-bar" style="width:100%;background:var(--camp-a)">229.9M</div></div>
+            <div class="wf-val" style="color:var(--camp-a)">+229.9M</div>
+          </div>
+          <div class="wf-row">
+            <div class="wf-label">หัก COGS</div>
+            <div class="wf-track"><div class="wf-bar" style="width:68.2%;background:#94A3B8">156.9M</div></div>
+            <div class="wf-val" style="color:var(--slate)">-156.9M</div>
+          </div>
+          <div class="wf-row">
+            <div class="wf-label">Gross Profit</div>
+            <div class="wf-track"><div class="wf-bar" style="width:31.8%;background:#64748B">73.0M</div></div>
+            <div class="wf-val" style="color:var(--ink-mute)">73.0M</div>
+          </div>
+          <div class="wf-row">
+            <div class="wf-label">หัก ค่าแคมเปญ</div>
+            <div class="wf-track"><div class="wf-bar" style="width:17.4%;background:#FCA5A5">39.9M</div></div>
+            <div class="wf-val" style="color:var(--pause)">-39.9M</div>
+          </div>
+          <div class="wf-row total">
+            <div class="wf-label">Net Incremental Profit</div>
+            <div class="wf-track"><div class="wf-bar" style="width:14.4%;background:var(--scale-bg);border:2px solid var(--scale);color:var(--scale)">33.1M</div></div>
+            <div class="wf-val" style="color:var(--scale);font-size:16px;font-weight:900">+33.1M</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">สรุปคุณภาพข้อมูล</div><div class="card-sub">303 รายการ ก่อนและหลังทำความสะอาดข้อมูล</div></div>
+      </div>
+      <div class="card-body">
+        <div class="dq-grid">
+          <div class="dq-item">
+            <div class="dq-issue">🔴 แถวซ้ำกัน (Duplicate)</div>
+            <div class="dq-count dq-err">2</div>
+            <div class="dq-fix">ลบออก → Revenue ลดลง ~700K บาท</div>
+          </div>
+          <div class="dq-item">
+            <div class="dq-issue">🟡 ข้อมูล campaign_cost หาย</div>
+            <div class="dq-count dq-warn">15</div>
+            <div class="dq-fix">5.0% · แทนด้วย Median per campaign</div>
+          </div>
+          <div class="dq-item">
+            <div class="dq-issue">🟡 ชื่อภูมิภาคไม่สม่ำเสมอ</div>
+            <div class="dq-count dq-warn">9</div>
+            <div class="dq-fix">lowercase typo → Title Case fixed</div>
+          </div>
+          <div class="dq-item">
+            <div class="dq-issue">🟢 ค่าผิดปกติ (Outlier)</div>
+            <div class="dq-count dq-ok">4</div>
+            <div class="dq-fix">พ.ย.–ธ.ค. High Season · ทำเครื่องหมายไว้ ไม่ลบออก</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:10px 12px;background:var(--accent-bg);border-radius:var(--r-sm);font-size:var(--fs-xs);color:var(--accent)">
+          <strong>Cleaning Impact:</strong> หลัง clean ข้อมูล ROI Camp_B ลดลง ~8% ป้องกันการประเมินสูงเกินจริงต่อผู้บริหาร
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE: RECOMMENDATION ══════════════════ -->
+<div id="page-recommendation" class="page">
+  <div class="section-label">คำแนะนำสำหรับ CEO</div>
+  <div class="section-title">แผนดำเนินการ Q2 และการจัดสรรงบประมาณ</div>
+  <div class="section-sub">ครบ 4 เงื่อนไขขั้นต่ำ: คำแนะนำ · หลักฐาน · สมมติฐาน · แผนดำเนินการ</div>
+
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">การประมาณการงบประมาณ Q2</div></div></div>
+      <div class="card-chart"><canvas id="budgetChart" height="220"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">ผลที่คาดหวังเทียบกับค่าฐาน</div></div></div>
+      <div class="card-body">
+        <table class="camp-table">
+          <thead><tr><th>ตัวชี้วัด</th><th>Q1 ค่าฐาน</th><th>Q2 ที่แนะนำ</th><th>การเปลี่ยนแปลง</th></tr></thead>
+          <tbody>
+            <tr><td>งบแคมเปญรวม</td><td>44.0M/ปี</td><td>35.5M/ปี</td><td style="color:var(--scale);font-weight:700">-19% ลดลง</td></tr>
+            <tr><td>กำไรส่วนเพิ่มที่คาด</td><td>33.1M/ปี</td><td>~39.8M/ปี</td><td style="color:var(--scale);font-weight:700">+20% เพิ่มขึ้น</td></tr>
+            <tr><td>ROI รวม</td><td>82.9%</td><td>~112%</td><td style="color:var(--scale);font-weight:700">+29pp</td></tr>
+            <tr><td>ระดับความเสี่ยง</td><td>ผสม</td><td style="color:var(--scale);font-weight:700">ต่ำ-กลาง</td><td style="color:var(--scale);font-weight:700">ดีขึ้น</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:12px;padding:10px 12px;background:var(--scale-bg);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--scale)">
+          <strong>ตัวขับเคลื่อนหลัก:</strong> งบ Camp_C (13.9M/ปี) โอนไป Camp_A +3.75M + ประหยัด 10.15M → ROI รวมดีขึ้นทันที
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><div><div class="card-title">แผนดำเนินการ 30 วัน</div><div class="card-sub">พร้อมผู้รับผิดชอบและตัวชี้วัดความสำเร็จ</div></div></div>
+    <div class="card-body" style="padding-top:12px">
+      <table class="action-table">
+        <thead><tr><th>ระยะ</th><th>ช่วงเวลา</th><th>แผนดำเนินการ</th><th>ผู้รับผิดชอบ</th><th>ตัวชี้วัดความสำเร็จ</th><th>ความเร่งด่วน</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-pause">เร่งด่วน</span></td>
+            <td><span class="week-badge">สป.1</span></td>
+            <td>Pause Camp_C และ transfer budget ไป Camp_A (+30%)</td>
+            <td>Marketing Manager</td>
+            <td>Budget transfer confirmed</td>
+            <td class="status-urgent">🔴 ด่วนมาก</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-pause">เร่งด่วน</span></td>
+            <td><span class="week-badge">สป.1</span></td>
+            <td>ตั้ง ROI monitoring dashboard (Excel/Power BI) ติดตาม Camp_A รายสัปดาห์</td>
+            <td>Data Analyst</td>
+            <td>Dashboard live & shared กับ CMO</td>
+            <td class="status-urgent">🔴 ด่วนมาก</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-maintain">สืบสวน</span></td>
+            <td><span class="week-badge">สป.2</span></td>
+            <td>Root cause analysis Camp_C: สัมภาษณ์ In-store South team + COGS breakdown</td>
+            <td>Regional Manager</td>
+            <td>Root cause 1-page report ส่ง CMO</td>
+            <td class="status-watch">🟡 สำคัญ</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-maintain">ปรับปรุง</span></td>
+            <td><span class="week-badge">สป.2–3</span></td>
+            <td>ปรับ Targeting Camp_B: narrow audience + A/B test creative ใหม่</td>
+            <td>Digital Marketing</td>
+            <td>New audience brief approved</td>
+            <td class="status-watch">🟡 สำคัญ</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-scale">ทบทวน</span></td>
+            <td><span class="week-badge">สป.4</span></td>
+            <td>Mid-quarter executive review: actual ROI vs projection ทุก Campaign</td>
+            <td>CMO + CFO</td>
+            <td>ROI variance &lt; 20%</td>
+            <td class="status-todo">⚪ ปกติ</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-pause">ฉุกเฉิน</span></td>
+            <td><span class="week-badge">ต่อเนื่อง</span></td>
+            <td>Kill-switch: ถ้า Camp_A ROI &lt; 100% ติดกัน 2 สัปดาห์ → trigger executive review</td>
+            <td>CMO</td>
+            <td>Alert email sent ภายใน 24hr</td>
+            <td class="status-watch">🟡 เฝ้าระวัง</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div><div class="card-title">สมมติฐานและข้อจำกัด 5 ข้อ (จาก Capstone DOCX)</div><div class="card-sub">ระบุตามเกณฑ์ Capstone Rubric</div></div></div>
+    <div class="card-body">
+      <div class="assumption-list">
+        <div class="assumption-item">
+          <div class="assumption-id">A1</div>
+          <div class="assumption-text"><strong>Dataset เป็น Training Data:</strong> ตัวเลขทั้งหมดคำนวณจาก Dataset สมมุติ 303 records — ผลลัพธ์จริงต้องคำนวณจาก Production Data และอาจต่างกันได้</div>
+        </div>
+        <div class="assumption-item">
+          <div class="assumption-id">A2</div>
+          <div class="assumption-text"><strong>Baseline Revenue Accuracy:</strong> สมมุติว่า baseline_revenue สะท้อนยอดขายก่อนแคมเปญ — ถ้า Seasonality ปะปนอยู่จะทำให้ Incremental Revenue สูงเกินจริง ±10%</div>
+        </div>
+        <div class="assumption-item">
+          <div class="assumption-id">A3</div>
+          <div class="assumption-text"><strong>Attribution Model:</strong> ใช้ Single-touch attribution — Social Media (Camp_B) อาจถูก undervalue เพราะช่วย awareness แต่ไม่ใช่ last-touch conversion</div>
+        </div>
+        <div class="assumption-item">
+          <div class="assumption-id">A4</div>
+          <div class="assumption-text"><strong>External Factors:</strong> ไม่ได้ควบคุม ราคาคู่แข่ง, เศรษฐกิจ, โปรโมชันพิเศษ — ROI อาจผันผวน ±15% จากการประมาณ</div>
+        </div>
+        <div class="assumption-item">
+          <div class="assumption-id">A5</div>
+          <div class="assumption-text"><strong>Risk Score Weights:</strong> น้ำหนัก 4 ปัจจัยใน Risk Scoring เป็น Expert Judgment ของทีม — ควร validate กับ Business Stakeholder ก่อนใช้งานจริง</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-left">แดชบอร์ดข้อมูลแคมเปญ RetailCo · Data Analytics Workshop · ข้อมูลเป็นชุดข้อมูลฝึกอบรมสมมุติ ใช้เพื่อการศึกษาเท่านั้น</div>
+  <div class="footer-right">303 รายการ · ม.ค. 2567–มิ.ย. 2568 · v2.0</div>
+</footer>
+
+<script>
+// ─────────────────── DATA ───────────────────
+const MONTHS = ["2024-01","2024-02","2024-03","2024-04","2024-05","2024-06",
+  "2024-07","2024-08","2024-09","2024-10","2024-11","2024-12",
+  "2025-01","2025-02","2025-03","2025-04","2025-05","2025-06"];
+
+const ROI_A = [233.9,218.7,151.8,193.1,174.0,155.7,162.7,173.0,215.9,175.0,125.3,165.5,214.7,178.2,243.0,180.5,162.4,211.4];
+const ROI_B = [47.4,58.6,66.4,88.7,88.7,85.0,64.8,68.3,75.5,79.5,75.5,79.7,84.3,56.7,76.0,63.3,93.7,40.3];
+const ROI_C = [2.8,-19.7,-9.6,-4.3,-9.8,3.5,-9.8,-4.4,-12.9,-22.0,-7.8,-21.9,-19.1,-1.9,-25.3,17.6,-20.5,-26.0];
+
+const REV_A = [6754,5704,4766,4411,5022,6966,4436,5481,3728,6274,8262,6607,3899,3880,4939,3672,7079,5384].map(v=>v/1000);
+const REV_B = [5074,3939,3077,4827,4849,2427,3328,5545,4149,4753,4796,3347,4369,3389,5744,3270,4819,5088].map(v=>v/1000);
+const REV_C = [2107,2453,2233,3923,3388,2847,4957,2651,2942,1850,5553,3912,3173,2514,2214,2795,4007,4313].map(v=>v/1000);
+
+const SHORT_MONTHS = MONTHS.map(m => {
+  const [y,mo] = m.split('-');
+  const names = ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return names[+mo] + (y==='2025'?'\'25':'');
+});
+
+Chart.defaults.font.family = "'Inter', 'Sarabun', sans-serif";
+Chart.defaults.font.size = 11;
+
+// ─────────────────── DONUT ───────────────────
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Camp_A (ออนไลน์)', 'Camp_B (โซเชียล)', 'Camp_C (หน้าร้าน)'],
+    datasets: [{
+      data: [95.3, 76.8, 57.8],
+      backgroundColor: ['#1A5EE8','#F5A623','#E74C3C'],
+      borderColor: '#fff', borderWidth: 3,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.label}: ${ctx.raw}M บาท (${(ctx.raw/229.9*100).toFixed(1)}%)`
+        }
+      }
+    },
+    cutout: '62%'
+  }
+});
+
+// ─────────────────── ROI TREND ───────────────────
+new Chart(document.getElementById('roiTrendChart'), {
+  type: 'line',
+  data: {
+    labels: SHORT_MONTHS,
+    datasets: [
+      { label: 'Camp_A (ออนไลน์)', data: ROI_A, borderColor: '#1A5EE8', backgroundColor: 'rgba(26,94,232,0.08)', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 6 },
+      { label: 'Camp_B (โซเชียล)', data: ROI_B, borderColor: '#F5A623', backgroundColor: 'rgba(245,166,35,0.08)', fill: true, tension: 0.35, borderWidth: 2, pointRadius: 3, pointHoverRadius: 6 },
+      { label: 'Camp_C (หน้าร้าน)', data: ROI_C, borderColor: '#E74C3C', backgroundColor: 'rgba(231,76,60,0.08)', fill: true, tension: 0.35, borderWidth: 2, pointRadius: 3, pointHoverRadius: 6 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', labels: { padding: 16, font: { size: 12 } } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toFixed(1)}%` } }
+    },
+    scales: {
+      y: {
+        grid: { color: '#E2E6EF' },
+        ticks: { callback: v => v+'%' },
+        title: { display: true, text: 'ROI (%)', color: '#8B95A8' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─────────────────── REV BAR ───────────────────
+new Chart(document.getElementById('revBarChart'), {
+  type: 'bar',
+  data: {
+    labels: SHORT_MONTHS,
+    datasets: [
+      { label: 'Camp_A', data: REV_A, backgroundColor: 'rgba(26,94,232,0.85)', stack: 's' },
+      { label: 'Camp_B', data: REV_B, backgroundColor: 'rgba(245,166,35,0.85)', stack: 's' },
+      { label: 'Camp_C', data: REV_C, backgroundColor: 'rgba(231,76,60,0.85)', stack: 's' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toFixed(1)}M` } } },
+    scales: {
+      y: { stacked: true, grid: { color: '#E2E6EF' }, ticks: { callback: v => v+'M' } },
+      x: { stacked: true, grid: { display: false } }
+    }
+  }
+});
+
+// ─────────────────── REGION ───────────────────
+new Chart(document.getElementById('regionChart'), {
+  type: 'bar',
+  data: {
+    labels: ['เหนือ', 'ตะวันออก', 'กลาง', 'ใต้'],
+    datasets: [
+      { label: 'Camp_A', data: [49.6, 45.7, 0, 0], backgroundColor: 'rgba(26,94,232,0.85)' },
+      { label: 'Camp_B', data: [0, 26.1, 22.5, 28.3], backgroundColor: 'rgba(245,166,35,0.85)' },
+      { label: 'Camp_C', data: [0, 0, 30.8, 27.0], backgroundColor: 'rgba(231,76,60,0.85)' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}M บาท` } } },
+    scales: {
+      y: { grid: { color: '#E2E6EF' }, ticks: { callback: v => v+'M' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─────────────────── ROI-RISK SCATTER ───────────────────
+new Chart(document.getElementById('roiRiskChart'), {
+  type: 'bubble',
+  data: {
+    datasets: [
+      { label: 'Camp_A · ขยายแคมเปญ', data: [{ x: 32, y: 189.7, r: 20 }], backgroundColor: 'rgba(26,94,232,0.75)', borderColor: '#1A5EE8', borderWidth: 2 },
+      { label: 'Camp_B · คงแคมเปญ', data: [{ x: 53, y: 78.6, r: 18 }], backgroundColor: 'rgba(245,166,35,0.75)', borderColor: '#F5A623', borderWidth: 2 },
+      { label: 'Camp_C · หยุดแคมเปญ', data: [{ x: 78, y: -8.9, r: 18 }], backgroundColor: 'rgba(231,76,60,0.75)', borderColor: '#E74C3C', borderWidth: 2 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label} | Risk: ${ctx.raw.x} | ROI: ${ctx.raw.y}%` } },
+      annotation: {
+        annotations: {
+          line1: { type: 'line', xMin: 40, xMax: 40, borderColor: '#CDD', borderWidth: 1, borderDash: [4,4] },
+          line2: { type: 'line', yMin: 0, yMax: 0, borderColor: '#CDD', borderWidth: 1, borderDash: [4,4] }
+        }
+      }
+    },
+    scales: {
+      x: { min: 0, max: 100, title: { display: true, text: 'คะแนนความเสี่ยง (สูง = เสี่ยงมาก)', color: '#8B95A8' }, grid: { color: '#E2E6EF' } },
+      y: { title: { display: true, text: 'ROI (%)', color: '#8B95A8' }, grid: { color: '#E2E6EF' }, ticks: { callback: v => v+'%' } }
+    }
+  }
+});
+
+// ─────────────────── BUDGET COMPARISON ───────────────────
+new Chart(document.getElementById('budgetChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Camp_A', 'Camp_B', 'Camp_C', 'รวม'],
+    datasets: [
+      { label: 'Q1 Budget (ปัจจุบัน)', data: [12.5, 13.6, 13.9, 39.9], backgroundColor: 'rgba(139,149,168,0.6)', borderColor: '#8B95A8', borderWidth: 1 },
+      { label: 'Q2 ที่แนะนำ', data: [16.2, 13.6, 0, 29.8], backgroundColor: ['rgba(26,94,232,0.8)','rgba(245,166,35,0.8)','rgba(231,76,60,0.3)','rgba(12,122,74,0.8)'], borderColor: ['#1A5EE8','#F5A623','#E74C3C','#0C7A4A'], borderWidth: 1.5 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}M บาท/ปี` } } },
+    scales: {
+      y: { grid: { color: '#E2E6EF' }, ticks: { callback: v => v+'M' }, title: { display: true, text: 'ค่าแคมเปญ (ล้านบาท/ปี)', color: '#8B95A8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─────────────────── MONTHLY TABLE ───────────────────
+const tbody = document.getElementById('monthlyTable');
+const MTHS_TH=['ม.ค.67','ก.พ.67','มี.ค.67','เม.ย.67','พ.ค.67','มิ.ย.67','ก.ค.67','ส.ค.67','ก.ย.67','ต.ค.67','พ.ย.67','ธ.ค.67','ม.ค.68','ก.พ.68','มี.ค.68','เม.ย.68','พ.ค.68','มิ.ย.68'];
+MONTHS.forEach((m, i) => {
+  const ra = ROI_A[i], rb = ROI_B[i], rc = ROI_C[i];
+  const roiClass = roi => roi > 100 ? 'roi-positive' : roi > 0 ? 'roi-neutral' : 'roi-negative';
+  tbody.innerHTML += `<tr>
+    <td style="font-weight:600">${MTHS_TH[i]}</td>
+    <td class="${roiClass(ra)}">${ra.toFixed(1)}%</td><td>${REV_A[i].toFixed(1)}M</td>
+    <td class="${roiClass(rb)}">${rb.toFixed(1)}%</td><td>${REV_B[i].toFixed(1)}M</td>
+    <td class="${roiClass(rc)}">${rc.toFixed(1)}%</td><td>${REV_C[i].toFixed(1)}M</td>
+  </tr>`;
+});
+
+// ─────────────────── TAB SWITCHING ───────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('page-' + id).classList.add('active');
+  animateElements();
+  // init region chart on kpi tab
+  if(id==='kpi' && !window._regionChart2){
+    window._regionChart2 = new Chart(document.getElementById('regionChart2'),{type:'bar',data:{labels:['เหนือ','ตะวันออก','กลาง','ใต้'],datasets:[{label:'Camp_A',data:[49.6,45.7,0,0],backgroundColor:'rgba(26,94,232,.85)'},{label:'Camp_B',data:[0,26.1,22.5,28.3],backgroundColor:'rgba(245,166,35,.85)'},{label:'Camp_C',data:[0,0,30.8,27.0],backgroundColor:'rgba(231,76,60,.85)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw}M บาท`}}},scales:{y:{grid:{color:'#E2E6EF'},ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+  }
+}
+
+// ─────────────────── ANIMATIONS ───────────────────
+function animateElements() {
+  // Risk bars
+  document.querySelectorAll('.risk-fill[data-width]').forEach(el => {
+    setTimeout(() => { el.style.width = el.dataset.width; }, 100);
+  });
+  // Progress bars
+  document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
+    setTimeout(() => { el.style.width = el.dataset.width; }, 200);
+  });
+}
+
+// Init animations on load
+setTimeout(animateElements, 300);
+
+// ══════════════════════════════════════
+// BILINGUAL i18n SYSTEM
+// ══════════════════════════════════════
+let currentLang = 'th';
+
+const i18n = {
+  // ── HEADER & TABS ──
+  'แดชบอร์ดข้อมูลแคมเปญ — มุมมอง CEO': 'Campaign Intelligence Dashboard — CEO View',
+  'RetailCo · Data Analytics Workshop · Capstone Project': 'RetailCo · Data Analytics Workshop · Capstone Project',
+
+  // ── TAB LABELS ──
+  '📊 ภาพรวม': '📊 Overview',
+  '🗂️ ข้อมูลและคุณภาพ': '🗂️ Data & Quality',
+  '📐 KPI และการวิเคราะห์': '📐 KPI & Analysis',
+  '📈 แนวโน้มรายเดือน': '📈 Monthly Trends',
+  '⚡ ความเสี่ยง': '⚡ Risk',
+  '✅ คำแนะนำ': '✅ Recommendation',
+
+  // ── SECTION LABELS ──
+  'สรุปสำหรับผู้บริหาร': 'EXECUTIVE SUMMARY',
+  'ควร Scale, Maintain หรือ Pause แคมเปญ?': 'Q2 Budget Decision: Scale, Maintain, or Pause?',
+  'วิเคราะห์จาก 303 รายการ · 18 เดือน · 3 แคมเปญ · 4 ภูมิภาค · ม.ค. 2567 – มิ.ย. 2568': 'Analysed from 303 records · 18 months · 3 campaigns · 4 regions · Jan 2024 – Jun 2025',
+  'การเตรียมข้อมูล': 'DATA PREPARATION',
+  'ภาพรวมชุดข้อมูลและการประเมินคุณภาพ': 'Dataset Overview & Quality Assessment',
+  '303 รายการ · 18 เดือน · 3 แคมเปญ · 4 ภูมิภาค — ข้อมูลตาม Capstone Project EXAMPLE': '303 records · 18 months · 3 campaigns · 4 regions — from Capstone Project EXAMPLE',
+  'การวิเคราะห์': 'ANALYSIS',
+  'นิยาม KPI และผลการวิเคราะห์แคมเปญ': 'KPI Definitions & Campaign Results',
+  'สูตรคำนวณ ประเภท และเหตุผลทางธุรกิจ — ข้อมูลจาก Capstone Project EXAMPLE': 'Formula, type, and business rationale — from Capstone Project EXAMPLE',
+  'การวิเคราะห์แนวโน้ม': 'TREND ANALYSIS',
+  'แนวโน้มผลการดำเนินงาน 18 เดือน': '18-Month Campaign Performance Trend',
+  'ROI รายเดือนและรายได้ทุกแคมเปญ · ม.ค. 2567 – มิ.ย. 2568': 'Monthly ROI & revenue all campaigns · Jan 2024 – Jun 2025',
+  'การวิเคราะห์ความเสี่ยง': 'RISK ANALYSIS',
+  'กรอบการให้คะแนนความเสี่ยงและเมทริกซ์ ROI': 'Risk Scoring Framework & ROI Matrix',
+  '4 ปัจจัยความเสี่ยง · คะแนนถ่วงน้ำหนัก 0–100 (สูง = เสี่ยงมาก)': '4 risk factors · Weighted score 0–100 (higher = riskier)',
+  'คำแนะนำสำหรับ CEO': 'CEO RECOMMENDATION',
+  'แผนดำเนินการ Q2 และการจัดสรรงบประมาณ': 'Q2 Action Plan & Budget Reallocation',
+  'ครบ 4 เงื่อนไขขั้นต่ำ: คำแนะนำ · หลักฐาน · สมมติฐาน · แผนดำเนินการ': 'All 4 minimum requirements: Recommendation · Evidence · Assumption · Action Plan',
+  'การประเมินตนเอง': 'SELF-ASSESSMENT',
+  'Rubric Checklist Workshop และ Capstone': 'Workshop & Capstone Rubric Checklist',
+  'ตรวจสอบความครบถ้วน Level 4 ทุก Criteria ตามคู่มือผู้เรียน': 'Verify Level 4 completeness for all criteria per learner guide',
+
+  // ── DECISION BANNER ──
+  '● ระดับ A': '● Tier A',
+  '● ระดับ B': '● Tier B',
+  '● ระดับ C': '● Tier C',
+  'Camp_A · ออนไลน์ · เหนือ & ตะวันออก': 'Camp_A · Online · North & East',
+  'Camp_B · โซเชียลมีเดีย · กลาง, ตะวันออก & ใต้': 'Camp_B · Social Media · Central, East & South',
+  'Camp_C · หน้าร้าน · ใต้ & กลาง': 'Camp_C · In-store · South & Central',
+  'ขยายแคมเปญ': 'SCALE',
+  'คงแคมเปญ': 'MAINTAIN',
+  'หยุดแคมเปญ': 'PAUSE',
+  'เพิ่มงบ +30% → คาดกำไรส่วนเพิ่ม +6.5 ล้านบาท/ไตรมาส': 'Increase budget +30% → Est. Inc. Profit +6.5M/quarter',
+  'คงงบ + ปรับกลุ่มเป้าหมาย · ติดตาม ROI รายสัปดาห์': 'Maintain budget + adjust targeting · Monitor weekly ROI',
+  'หยุด 60 วัน · ประหยัด ~4.6 ล้านบาท/ไตรมาส': 'Pause 60 days · Save ~4.6M/quarter',
+
+  // ── KPI CARDS ──
+  'รายได้รวม (18 เดือน)': 'Total Revenue (18M)',
+  'ROI สูงสุด (Camp_A)': 'Best Campaign ROI',
+  'ROI Camp_B': 'Camp_B ROI',
+  'ROI Camp_C': 'Camp_C ROI',
+  'บาท · ทุกแคมเปญรวมกัน': 'THB · All campaigns combined',
+  'คะแนนความเสี่ยง: 32 (ต่ำ)': 'Risk Score: 32 (Low)',
+  'ผันผวนสูง (CV 55.3%) · ความเสี่ยง: 53': 'Volatile (CV 55.3%) · Risk Score: 53',
+  'กำไรส่วนเพิ่ม: -1.23 ล้านบาท · ความเสี่ยง: 78': 'Incremental Profit: -1.23M · Risk: 78',
+
+  // ── CARD TITLES ──
+  'ผลการดำเนินงานแคมเปญ': 'Campaign Performance',
+  'คำนวณจากข้อมูลจริง 303 รายการ': 'Calculated from real 303-record dataset',
+  'สัดส่วนรายได้ตามแคมเปญ': 'Revenue Mix by Campaign',
+  'รวม 18 เดือน': 'Total 18 months',
+  'ข้อค้นพบสำคัญ — กรอบ OIDR': 'Key Insights — OIDR Framework',
+  'การสังเกต · ข้อมูลเชิงลึก · การตัดสินใจ · ความเสี่ยง': 'Observation · Insight · Decision · Risk',
+  'โครงสร้างชุดข้อมูล (9 คอลัมน์)': 'Dataset Structure (9 columns)',
+  '303 รายการ · ม.ค. 2567 – มิ.ย. 2568': '303 records · Jan 2024 – Jun 2025',
+  'ปัญหาคุณภาพข้อมูลและผลกระทบทางธุรกิจ': 'Data Quality Issues & Business Impact',
+  'บันทึกใน Cleaning Log ครบถ้วน': 'Fully logged in Cleaning Log',
+  'ข้อมูลโครงการ (จากหน้าปก Capstone DOCX)': 'Project Info (from Capstone DOCX cover)',
+  'นิยาม KPI ทั้ง 5 ตัว': 'All 5 KPI Definitions',
+  'ใช้ตัดสิน ขยาย / หยุด แคมเปญ': 'Used to decide Scale / Pause campaigns',
+  'ผลลัพธ์แคมเปญ (จาก 303 รายการ)': 'Campaign Results (from 303 records)',
+  'รายได้ตามภูมิภาค (ล้านบาท)': 'Revenue by Region (M THB)',
+  'Camp_A ครอง เหนือ+ตะวันออก · Camp_C ขาดทุนใน กลาง & ใต้': 'Camp_A dominates North+East · Camp_C loss in Central & South',
+  'แนวโน้ม ROI รายเดือนตามแคมเปญ (%)': 'Monthly ROI Trend by Campaign (%)',
+  'ค่าเฉลี่ย ROI รายเดือน — Camp_C ติดลบ 16 จาก 18 เดือน': 'Average monthly ROI — Camp_C negative 16 of 18 months',
+  'รายได้รายเดือนตามแคมเปญ (ล้านบาท)': 'Monthly Revenue by Campaign (M THB)',
+  'เปรียบเทียบ ROI รายเดือนทุกแคมเปญ': 'Monthly ROI Comparison — All Campaigns',
+  'คะแนนความเสี่ยงตามแคมเปญ': 'Risk Score by Campaign',
+  'คะแนนรวม 4 ปัจจัย · <40 ต่ำ · 40–60 กลาง · >60 สูง': 'Composite of 4 factors · <40 Low · 40–60 Med · >60 High',
+  'เมทริกซ์ ROI เทียบความเสี่ยง': 'ROI vs Risk Score Matrix',
+  'ฟองสบู่ = ค่าแคมเปญ · เป้าหมาย: ROI สูง + ความเสี่ยงต่ำ': 'Bubble = Campaign Cost · Target: High ROI + Low Risk',
+  'กำไร Waterfall (ล้านบาท รวม 18 เดือน)': 'Profit Waterfall (M THB · 18 months total)',
+  'สรุปคุณภาพข้อมูล': 'Data Quality Summary',
+  '303 รายการ ก่อนและหลังทำความสะอาดข้อมูล': '303 records before & after data cleaning',
+  'การประมาณการงบประมาณ Q2': 'Q2 Budget Projection',
+  'ผลที่คาดหวังเทียบกับค่าฐาน': 'Expected Outcome vs Baseline',
+  'คำแนะนำแบ่งระดับ (จาก Capstone DOCX)': 'Tiered Recommendation (from Capstone DOCX)',
+  'การประมาณการงบ Q2 (จาก Capstone DOCX)': 'Q2 Budget Projection (from Capstone DOCX)',
+  'เปรียบเทียบงบแคมเปญ: Q1 vs Q2 ที่แนะนำ': 'Campaign Budget: Q1 vs Q2 Recommended',
+  'แผนดำเนินการ 30 วัน (จาก Capstone DOCX)': '30-Day Action Plan (from Capstone DOCX)',
+  'พร้อมผู้รับผิดชอบและตัวชี้วัดความสำเร็จ': 'With owner and success metrics',
+  'สมมติฐานและข้อจำกัด 5 ข้อ (จาก Capstone DOCX)': 'Assumptions & Limitations — 5 items (from Capstone DOCX)',
+  'ระบุตามเกณฑ์ Capstone Rubric': 'As required by Capstone Rubric',
+
+  // ── TABLE HEADERS ──
+  'แคมเปญ': 'Campaign',
+  'รายได้': 'Revenue',
+  'ต้นทุนสินค้า': 'COGS',
+  'ค่าแคมเปญ': 'Camp. Cost',
+  'กำไรส่วนเพิ่ม': 'Inc. Profit',
+  'การตัดสินใจ': 'Decision',
+  'KPI (ตัวชี้วัด)': 'KPI',
+  'สูตรคำนวณ': 'Formula',
+  'ประเภท': 'Type',
+  'เหตุผลทางธุรกิจ': 'Business Rationale',
+  'กำไรขั้นต้น': 'Gross Profit',
+  'ความเสี่ยง': 'Risk',
+  'เดือน': 'Month',
+  'น้ำหนัก': 'Weight',
+  'ปัจจัย': 'Factor',
+  'ตัวชี้วัด': 'Metric',
+  'Q1 ค่าฐาน': 'Q1 Baseline',
+  'Q2 ที่แนะนำ': 'Q2 Projected',
+  'การเปลี่ยนแปลง': 'Change',
+  'ระยะ': 'Phase',
+  'ช่วงเวลา': 'Timeline',
+  'แผนดำเนินการ': 'Action',
+  'ผู้รับผิดชอบ': 'Owner',
+  'ตัวชี้วัดความสำเร็จ': 'Success Metric',
+  'ความเร่งด่วน': 'Priority',
+  'เกณฑ์การประเมิน': 'Criteria',
+  'ระดับ Excellent ต้องการ': 'Excellent Standard',
+  'หลักฐานในโครงการ': 'Evidence in Project',
+  'คอลัมน์': 'Column',
+  'ตัวอย่าง': 'Example',
+  'หมายเหตุ': 'Note',
+
+  // ── WATERFALL ──
+  'รายได้รวม': 'Total Revenue',
+  'หัก ต้นทุนสินค้า': '— Cost of Goods',
+  '= กำไรขั้นต้น': '= Gross Profit',
+  'หัก ค่าแคมเปญ': '— Campaign Cost',
+  '= กำไรส่วนเพิ่มสุทธิ': '= Net Incremental Profit',
+
+  // ── DATA QUALITY ──
+  '🔴 แถวซ้ำกัน (Duplicate)': '🔴 Duplicate Rows',
+  '🟡 ข้อมูล campaign_cost หาย': '🟡 Missing campaign_cost',
+  '🟡 ชื่อภูมิภาคไม่สม่ำเสมอ': '🟡 Inconsistent Region',
+  '🟢 ค่าผิดปกติ (Outlier)': '🟢 Outliers Flagged',
+  'ลบออก → รายได้สูงเกินจริง ~700K บาท': 'Removed → Revenue overcount ~700K THB',
+  '5.0% · ใช้ค่ากลาง (Median) แทน → ROI Camp_B สูงเกิน ~8%': '5.0% · Replaced with Median → ROI Camp_B overest. ~8%',
+  'lowercase → Title Case · Segment analysis ถูกต้อง': 'lowercase → Title Case fix · Segment analysis corrected',
+  'พ.ย.–ธ.ค. High Season · ทำเครื่องหมายไว้ ไม่ลบออก': 'Nov–Dec High Season · Flagged, not removed',
+
+  // ── OIDR ──
+  'O — การสังเกต': 'O — Observation',
+  'I — ข้อมูลเชิงลึก': 'I — Insight',
+  'D — การตัดสินใจ': 'D — Decision',
+  'R — ความเสี่ยง': 'R — Risk',
+
+  // ── RISK METER ──
+  '● Camp_A (ออนไลน์ – เหนือ/ตะวันออก)': '● Camp_A (Online – North/East)',
+  '● Camp_B (โซเชียล – กลาง/ตะวันออก/ใต้)': '● Camp_B (Social – Central/East/South)',
+  '● Camp_C (หน้าร้าน – ใต้/กลาง)': '● Camp_C (In-store – South/Central)',
+  '32/100 · ต่ำ': '32/100 · LOW',
+  '53/100 · กลาง': '53/100 · MEDIUM',
+  '78/100 · สูง': '78/100 · HIGH',
+  'รายละเอียดปัจจัยความเสี่ยง': 'Risk Factor Breakdown',
+  'ความผันผวน ROI (CV)': 'ROI Volatility (CV)',
+  'รายได้เทียบค่าพื้นฐาน': 'Revenue vs Baseline',
+  'ความครบถ้วนข้อมูล': 'Data Completeness',
+  'การกระจุกตัวของช่องทาง': 'Channel Concentration',
+
+  // ── ACTION PLAN ──
+  'เร่งด่วน': 'Immediate',
+  'สืบสวน': 'Investigate',
+  'ปรับปรุง': 'Optimize',
+  'ทบทวน': 'Review',
+  'ฉุกเฉิน': 'Contingency',
+  'สป.1': 'Wk 1',
+  'สป.2': 'Wk 2',
+  'สป.2–3': 'Wk 2–3',
+  'สป.4': 'Wk 4',
+  'ต่อเนื่อง': 'Ongoing',
+  '🔴 ด่วนมาก': '🔴 URGENT',
+  '🟡 สำคัญ': '🟡 HIGH',
+  '⚪ ปกติ': '⚪ NORMAL',
+  '🟡 เฝ้าระวัง': '🟡 WATCH',
+
+  // ── RUBRIC ──
+  'Workshop Rubric — เป้าหมาย Level 4 (ดีมาก) ทุกข้อ': 'Workshop Rubric — Target: Level 4 (Excellent) All Criteria',
+  'การกำหนดปัญหาทางธุรกิจ (15 คะแนน)': 'Business Framing (15 pts)',
+  'การเตรียมข้อมูล (15 คะแนน)': 'Data Preparation (15 pts)',
+  'การวิเคราะห์ (15 คะแนน)': 'Analysis (15 pts)',
+  'แดชบอร์ด/การนำเสนอ (15 คะแนน)': 'Dashboard / Visual (15 pts)',
+  'การใช้ Gen AI (15 คะแนน)': 'Gen AI Usage (15 pts)',
+  'ความชัดเจนของปัญหา': 'Problem Clarity',
+  'ข้อมูลและหลักฐาน': 'Data & Evidence',
+  'การให้เหตุผลเชิงวิเคราะห์': 'Analytical Reasoning',
+  'คุณค่าทางธุรกิจ': 'Business Value',
+  'การนำเสนอ': 'Presentation',
+
+  // ── MIN REQUIREMENTS ──
+  'ต้องมีคำแนะนำที่ชัดเจน': 'Clear Recommendation Required',
+  'ต้องมีหลักฐานจากข้อมูล': 'Data Evidence Required',
+  'ต้องระบุสมมติฐาน/ข้อจำกัด': 'Assumptions Required',
+  'ต้องมีแผนดำเนินการ': 'Action Plan Required',
+  'ขยาย/คง/หยุด พร้อมเงื่อนไข · แท็บภาพรวม': 'Scale/Maintain/Pause with conditions · Overview tab',
+  'ROI/ความเสี่ยง/กำไร จาก 303 รายการ · แท็บความเสี่ยง': 'ROI/Risk/Profit from 303 records · Risk tab',
+  'สมมติฐาน 5 ข้อครบถ้วน · แท็บคำแนะนำ': '5 Assumptions complete · Recommendation tab',
+  'แผน 30 วัน + ผู้รับผิดชอบ + กลไกฉุกเฉิน · แท็บคำแนะนำ': '30-Day Plan + Owner + Kill-switch · Recommendation tab',
+
+  // ── PROJECT INFO ──
+  'โครงการ': 'Project',
+  'ชุดข้อมูล': 'Dataset',
+  'เครื่องมือ': 'Tools',
+  'วันที่': 'Date',
+  'บริษัท': 'Company',
+  'ผู้ตัดสินใจ': 'Decision Maker',
+  'คำถามธุรกิจ': 'Business Question',
+  'การตัดสินใจหลัก': 'Key Decision',
+
+  // ── FOOTER ──
+  'แดชบอร์ดข้อมูลแคมเปญ RetailCo · Data Analytics Workshop · ข้อมูลเป็นชุดข้อมูลฝึกอบรมสมมุติ ใช้เพื่อการศึกษาเท่านั้น':
+    'RetailCo Campaign Dashboard · Data Analytics Workshop · Training data only — for educational use',
+  '303 รายการ · ม.ค. 2567–มิ.ย. 2568 · v2.0': '303 records · Jan 2024–Jun 2025 · v2.0',
+
+  // ── KPI DEFS ──
+  'กำไรขั้นต้น': 'Gross Profit',
+  'กำไรส่วนเพิ่ม': 'Incremental Profit',
+  'ROI แคมเปญ ★': 'Campaign ROI ★',
+  'รายได้ส่วนเพิ่ม': 'Incremental Revenue',
+  'คะแนนความเสี่ยง': 'Risk Score',
+  'กำไรก่อนหักค่าแคมเปญ': 'Profit before campaign cost',
+  'กำไรสุทธิที่แคมเปญสร้างได้': 'Net profit created by campaign',
+  'ใช้ตัดสิน ขยาย / หยุด แคมเปญ': 'Used to decide Scale / Pause',
+  'รายได้ที่เพิ่มขึ้นจากแคมเปญโดยตรง': 'Revenue directly driven by campaign',
+  'ประเมินความเสี่ยงรวมของแคมเปญ': 'Composite campaign risk assessment',
+
+  // ── DECISION FRAMEWORK ──
+  'กรอบการตัดสินใจ 3 ระดับ': '3-Tier Decision Framework',
+  'เกณฑ์ ROI และคะแนนความเสี่ยงสำหรับแต่ละแนวทาง': 'ROI & Risk Score thresholds per decision',
+  '▲ ขยายแคมเปญ': '▲ SCALE',
+  '= คงแคมเปญ': '= MAINTAIN',
+  '▼ หยุดแคมเปญ': '▼ PAUSE',
+  'เพิ่มงบ 30% + ขยายภูมิภาค': 'Increase budget 30% + expand region',
+  'คงงบเดิม + ปรับกลุ่มเป้าหมาย': 'Keep budget + adjust targeting',
+  'หยุด + วิเคราะห์สาเหตุ': 'Stop + Root Cause Analysis',
+
+  // ── CAPSTONE TIERED REC ──
+  'ออนไลน์ – เหนือ/ตะวันออก': 'Online – North/East',
+  'โซเชียล – กลาง/ตะวันออก': 'Social – Central/East',
+  'หน้าร้าน – ใต้': 'In-store – South',
+  '▲ ขยาย': '▲ SCALE',
+  '= คง': '= MAINTAIN',
+  '▼ หยุด': '▼ PAUSE',
+  'เพิ่มงบ 30% = +3.75 ล้านบาท/ไตรมาส': 'Increase budget 30% = +3.75M/quarter',
+  'คงงบ + ปรับเป้าหมาย + ทดสอบ A/B': 'Keep budget + adjust targeting + A/B test',
+  'หยุด 60 วัน + วิเคราะห์สาเหตุ': 'Pause 60 days + Root Cause Analysis',
+  'กำไรส่วนเพิ่ม +6.5M/ไตรมาส': 'Inc. Profit +6.5M/quarter',
+  'ติดตาม ROI รายสัปดาห์': 'Monitor weekly ROI',
+  'ประหยัด ~4.6M/ไตรมาส': 'Save ~4.6M/quarter',
+  'Q1 ค่าเฉลี่ยปัจจุบัน': 'Q1 Current Average',
+  'Q2 ที่แนะนำ': 'Q2 Recommended',
+  'ลดลง 19%': '-19% reduction',
+  'เพิ่มขึ้น +20%': '+20% increase',
+  'ตัวขับเคลื่อนหลัก:': 'Key Driver:',
+
+  // ── WORKSHOP RUBRIC FULL MATRIX (added from Workshop_Rubric.docx) ──
+  'Workshop Rubric — เกณฑ์เต็ม 4 ระดับ (จาก Workshop_Rubric.docx)': 'Workshop Rubric — Full 4-Level Scale (from Workshop_Rubric.docx)',
+  'โครงการนี้อยู่ที่ระดับ 4 (ดีมาก) ทุกเกณฑ์ — คอลัมน์สีเขียวคือระดับที่ทำได้': 'This project sits at Level 4 (Excellent) on every criterion — green column shows level achieved',
+  'เกณฑ์ (Criteria)': 'Criteria',
+  '1 — ต้องปรับปรุง': '1 — Needs Improvement',
+  '2 — พอใช้': '2 — Fair',
+  '3 — ดี': '3 — Good',
+  '4 — ดีมาก ★ (ระดับที่ทำได้)': '4 — Excellent ★ (Achieved)',
+  'ไม่ชัดว่าโจทย์คืออะไร': 'Unclear what the problem is',
+  'ระบุโจทย์ได้แต่ decision ไม่ชัด': 'Problem stated but decision unclear',
+  'โจทย์และ decision ชัด': 'Problem and decision are clear',
+  'เชื่อมผู้ตัดสินใจ metric และ action ชัดเจน': 'Clearly links decision-maker, metrics and action',
+  'ไม่ตรวจปัญหาข้อมูล': 'No data quality check',
+  'ตรวจบางประเด็น': 'Checks some issues',
+  'ตรวจครบและแก้เหมาะสม': 'Checks all issues, fixed appropriately',
+  'อธิบายผลกระทบทางธุรกิจของ data issue ได้': 'Explains business impact of data issues',
+  'วิเคราะห์ไม่เชื่อมโจทย์': "Analysis doesn't connect to the problem",
+  'มีตัวเลขแต่ insight ยังอ่อน': 'Has numbers but weak insight',
+  'insight เชื่อมโจทย์': 'Insight connects to the problem',
+  'insight นำไปสู่ action และระบุ risk': 'Insight leads to action and identifies risk',
+  'อ่านยากหรือไม่ตอบโจทย์': "Hard to read or doesn't fit the problem",
+  'มีกราฟพื้นฐาน': 'Has basic charts',
+  'เลือก visual เหมาะสม': 'Chooses appropriate visuals',
+  'ออกแบบเพื่อการตัดสินใจชัดเจน': 'Designed clearly for decision-making',
+  'ใช้โดยไม่ตรวจ': 'Used without verification',
+  'ใช้ช่วยบางส่วน': 'Used to help with some parts',
+  'ใช้ช่วยคิดและตรวจ': 'Used to assist thinking and verify',
+  'ใช้อย่างมีวิจารณญาณและระบุข้อจำกัด': 'Used critically with limitations stated',
+  'Business Framing': 'Business Framing',
+  'Data Preparation': 'Data Preparation',
+  'Analysis': 'Analysis',
+  'Dashboard / Visual': 'Dashboard / Visual',
+  'Gen AI Use': 'Gen AI Use',
+
+  // ── MIN-REQ LABEL FIX ──
+  'ต้องมี Recommendation ที่ชัดเจน': 'Clear Recommendation Required',
+};
+
+function toggleLang() {
+  currentLang = currentLang === 'th' ? 'en' : 'th';
+  const btn = document.getElementById('langBtn');
+  btn.textContent = currentLang === 'th' ? '🌐 EN' : '🌐 ไทย';
+  btn.style.background = currentLang === 'en' ? 'rgba(26,94,232,.3)' : 'rgba(255,255,255,.12)';
+  applyLang();
+}
+
+function applyLang() {
+  // Walk all text nodes and translate
+  const walker = document.createTreeWalker(
+    document.body,
+    NodeFilter.SHOW_TEXT,
+    {
+      acceptNode: n => {
+        const p = n.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const tag = p.tagName;
+        if (['SCRIPT','STYLE','NOSCRIPT'].includes(tag)) return NodeFilter.FILTER_REJECT;
+        return n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    }
+  );
+
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+
+  nodes.forEach(node => {
+    const txt = node.textContent;
+    if (currentLang === 'en') {
+      // Store original Thai if not yet stored
+      if (!node._th) node._th = txt;
+      // Try translate
+      const translated = i18n[txt.trim()];
+      if (translated) node.textContent = translated;
+    } else {
+      // Restore Thai
+      if (node._th) node.textContent = node._th;
+    }
+  });
+
+  // Also handle title
+  document.title = currentLang === 'en'
+    ? 'RetailCo — CEO Campaign Dashboard'
+    : 'RetailCo — แดชบอร์ดสำหรับ CEO';
+}
+</script>
+</body>
+</html>
