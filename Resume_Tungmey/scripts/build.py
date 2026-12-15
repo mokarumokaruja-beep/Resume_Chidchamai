@@ -75,7 +75,7 @@ def print_html(L):
 <p class="ci">{a("mailto:" + M["email"], M["email"])} · {e(" / ".join(M["phones"]))}</p>
 <p class="ci">{t(M["address"])}</p>
 <p class="ci">{e(U["webLink"])}: {a(web)}</p>
-<p class="ci">Hikari StressCare: {a(M["hikari"])}</p></div></header>'''
+<p class="ci">Hikari StressCare: {a(M["hikari"])}</p>''' + (f'<p class="ci">GitHub: {a(M["github"])}</p>' if M.get("github") else "") + '''</div></header>'''
     css = f'''@page{{size:A4;margin:13mm 14mm 14mm}}
 *{{box-sizing:border-box}}body{{margin:0;font:9.6pt/1.5 {font},sans-serif;color:#0b1a33}}
 a{{color:#1559b8;text-decoration:none}}

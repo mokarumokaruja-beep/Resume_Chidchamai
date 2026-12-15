@@ -109,7 +109,7 @@ li.hit{background:var(--hit);box-shadow:inset 3px 0 0 var(--acc);font-weight:500
 .pj .lnk{margin-top:auto;align-self:flex-start}.pj .tags{margin-bottom:10px}
 .edu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .edu h3{font-size:18px}
-.ct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
 .ct .card{display:flex;gap:12px}.ct svg{color:var(--acc);width:22px;height:22px}.ct b{display:block;font-size:13.5px;color:var(--mute);font-weight:600}.ct p{overflow-wrap:anywhere}
 .dl{margin-top:14px;background:var(--acc);color:#fff;border:0;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 .dl h3{font-size:19px}.dl p{color:#d9e8ff;font-size:14.5px}.dl .g{margin-right:auto}
@@ -133,7 +133,7 @@ aside{position:static;height:auto;padding:16px 16px 0;gap:14px}
 .acts{grid-template-columns:repeat(3,minmax(0,1fr))}.acts .full{grid-column:auto}
 nav.sec{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;background:var(--side2);margin:0 -16px;padding:6px 10px;gap:4px}
 nav.sec a{flex:none;padding:8px 12px;font-size:14.5px}
-.da,.cols,.edu,.ct{grid-template-columns:minmax(0,1fr)}
+.da,.cols,.edu,
 }
 @media(max-width:560px){.exp{grid-template-columns:minmax(0,1fr)}.cl,.acts{grid-template-columns:minmax(0,1fr)}h2{font-size:25px}.summary{font-size:16.5px}.stats b{font-size:22px}.jh{grid-template-columns:minmax(0,1fr)}.jr{text-align:left}.tl{padding-left:22px}.job::before{left:-22px}.tl::before{left:4px}.hero{padding:18px}.kpis b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}*{transition:none!important}}
@@ -226,7 +226,7 @@ h+=sec('education','cap',U.education,'',`<div class="edu">${D.education.map(e=>`
 
 h+=sec('contact','mail',U.contact,'',`<div class="ct"><div class="card">${ic('mail')}<div><b>${U.email}</b><p><a href="mailto:${E(M.email)}">${E(M.email)}</a></p></div></div>
 <div class="card">${ic('phone')}<div><b>${U.phone}</b><p>${M.phones.map(E).join('<br>')}</p></div></div>
-<div class="card">${ic('pin')}<div><b>${U.address}</b><p>${t(M.address)}</p></div></div></div>
+<div class="card">${ic('pin')}<div><b>${U.address}</b><p>${t(M.address)}</p></div></div>${M.github?`<div class="card">${ic('code')}<div><b>GitHub</b><p><a href="${E(M.github)}" target="_blank" rel="noopener">${E(M.github.replace('https://',''))}</a></p></div></div>`:''}</div>
 ${D.meta.pdf?`<div class="card dl"><div class="g"><h3>${U.download}</h3><p>${U.pdfNote}</p></div>${pdfBtns('w')}</div>`:''}
 <footer>${U.footer}</footer>`);
 

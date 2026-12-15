@@ -5,10 +5,14 @@
 
 | ลิงก์ | URL |
 |---|---|
-| เว็บเรซูเม่ (2 ภาษา) | https://claude.ai/artifact/7ZUiz778ojgKzDjtqazPP6 |
-| PDF ภาษาอังกฤษ | https://drive.google.com/file/d/1fEdRcm9clGU2ciEm5off1yVfh89e_Dld/view |
-| PDF ภาษาไทย | https://drive.google.com/file/d/1Sgrb-DLYL-h5VWuncvIg5ljJ30JOnR1v/view |
+| เว็บเรซูเม่ (2 ภาษา, GitHub Pages) | https://mokarumokaruja-beep.github.io/Resume_Chidchamai/ |
+| PDF ภาษาอังกฤษ | https://mokarumokaruja-beep.github.io/Resume_Chidchamai/Resume_Tungmey/pdf/Resume_Chidchamai_Chanamarn_EN.pdf |
+| PDF ภาษาไทย | https://mokarumokaruja-beep.github.io/Resume_Chidchamai/Resume_Tungmey/pdf/Resume_Chidchamai_Chanamarn_TH.pdf |
+| GitHub repo | https://github.com/mokarumokaruja-beep/Resume_Chidchamai |
 | Hikari StressCare | https://mokarumokaruja-beep.github.io/hikari-stresscare/ |
+
+ไฟล์ `index.html` ที่ราก repo (นอกโฟลเดอร์นี้) พาผู้เข้าชมไปที่ `Resume_Tungmey/web/` อัตโนมัติ
+จึงใช้ลิงก์สั้น `.../Resume_Chidchamai/` ได้
 
 ## โครงสร้างโฟลเดอร์
 
@@ -38,16 +42,15 @@ Resume_Tungmey/
 
 1. แก้ `data/resume.json` (ทุกข้อความมี `en` และ `th`)
 2. รัน `python3 scripts/build.py` (ต้องมี Google Chrome สำหรับทำ PDF) หรือ `python3 scripts/build.py --web` เพื่อทำเฉพาะเว็บ
-3. อัปโหลด PDF ใหม่ทับไฟล์เดิมใน Google Drive (เลือก Manage versions เพื่อให้ลิงก์เดิมยังใช้ได้)
-4. ให้ Claude เผยแพร่ `web/` ขึ้นเว็บเรซูเม่เดิม
+3. อัปโหลดไฟล์ที่เปลี่ยน (`data/`, `web/index.html`, `pdf/`) ขึ้น GitHub ทับของเดิม แล้วรอ 1–2 นาทีให้ GitHub Pages อัปเดต
 
 กติกา: ห้ามตัดเนื้อหาประสบการณ์ ห้ามแต่งหน้าที่งานที่ไม่ได้ทำ ห้ามใส่เงินเดือน
 
-## วิธีเอาขึ้น GitHub (แนะนำให้ตั้งเป็น Private)
+## วิธีเอาขึ้น GitHub
 
 ### แบบ A: ผ่านหน้าเว็บ ไม่ต้องใช้คำสั่ง
 1. เข้า https://github.com/new
-2. Repository name: `Resume_Tungmey` เลือก **Private** แล้วกด **Create repository**
+2. Repository name: `Resume_Tungmey` เลือก **Public** (จำเป็นถ้าจะเปิดเว็บด้วย GitHub Pages แบบฟรี) แล้วกด **Create repository**
 3. ในหน้า repo ใหม่ กดลิงก์ **uploading an existing file**
 4. ลากไฟล์และโฟลเดอร์ทั้งหมดใน `Resume_Tungmey` ไปวาง (รวม `.gitignore` ถ้ามองไม่เห็นไฟล์ซ่อน: Mac กด Cmd+Shift+. / Windows เปิด View → Hidden items)
 5. ใส่ข้อความ commit เช่น `Add resume` แล้วกด **Commit changes**
@@ -62,7 +65,7 @@ git branch -M main
 git remote add origin https://github.com/<ชื่อบัญชี>/Resume_Tungmey.git
 git push -u origin main
 ```
-(สร้าง repo แบบ Private ที่ github.com/new ก่อน โดยไม่ติ๊กเพิ่ม README)
+(สร้าง repo ที่ github.com/new ก่อน โดยไม่ติ๊กเพิ่ม README)
 
 ### อัปเดตครั้งต่อไป
 ```bash
@@ -71,6 +74,10 @@ git commit -m "Update resume"
 git push
 ```
 
-### ถ้าอยากให้เว็บขึ้น GitHub Pages ด้วย (ไม่บังคับ)
-GitHub Pages ของบัญชีฟรีต้องเป็น repo แบบ Public ซึ่งจะเห็นเบอร์โทรและที่อยู่ได้ทุกคน
-ถ้าต้องการ ให้สร้าง repo Public แยกที่มีเฉพาะโฟลเดอร์ `web/` แล้วเปิด Settings → Pages → Deploy from branch → `main` / root
+### เปิดเว็บด้วย GitHub Pages (ทำครั้งเดียว)
+1. เข้า repo → **Settings** → เมนูซ้าย **Pages**
+2. Source: **Deploy from a branch** → Branch: **main** โฟลเดอร์ **/(root)** → **Save**
+3. รอ 1–2 นาที ลิงก์จะขึ้นด้านบนหน้า Pages: https://mokarumokaruja-beep.github.io/Resume_Chidchamai/
+
+หมายเหตุ: repo นี้เป็น Public ทุกคนเห็นเบอร์โทร อีเมล และที่อยู่ที่อยู่ในเรซูเม่ได้ (เหมือนเว็บเรซูเม่)
+ห้ามอัปโหลดสลิปเงินเดือนหรือหนังสือรับรองการทำงานขึ้น repo นี้
